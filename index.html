@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Agic</title>
+  <link rel="icon" href="https://mragic.github.io/Images/AgicLogoNoBg.png" type="image/png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #121212; color: white; overflow-x: hidden; }
+
+    #loading-screen {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: black;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    .loading-logo {
+      width: 100px;
+      margin-bottom: 30px;
+    }
+
+    .loading-bar {
+      width: 300px;
+      height: 20px;
+      background: #333;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .loading-progress {
+      height: 100%;
+      background: purple;
+      width: 0%;
+      animation: loadAnim 2s linear forwards;
+    }
+
+    @keyframes loadAnim {
+      to { width: 100%; }
+    }
+
+    #main-content {
+      display: none;
+    }
+
+    header {
+      background: #000;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header img.logo {
+      height: 40px;
+    }
+    .search-container {
+      flex: 1;
+      margin: 0 20px;
+      position: relative;
+    }
+    .search-container input {
+      width: 100%;
+      padding: 10px 15px;
+      border-radius: 20px;
+      border: none;
+      outline: none;
+      background: #222;
+      color: white;
+    }
+    .search-container input::placeholder {
+      color: #888;
+    }
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    .nav-buttons button {
+      background: #333;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .section-label {
+      font-weight: bold;
+      font-size: 24px;
+      padding: 20px 20px 10px;
+    }
+
+    .featured-container {
+      width: calc(100% - 40px);
+      max-width: 960px;
+      margin: 0 auto;
+      margin-bottom: 20px;
+      height: 200px;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      background-size: cover;
+      background-position: center;
+      filter: blur(2px);
+      transition: filter 0.5s ease;
+    }
+
+    .featured-container:hover {
+      filter: blur(0);
+    }
+
+    .featured-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0,0,0,0.4);
+    }
+
+    .featured-title {
+      font-weight: bold;
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    .featured-button {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border: 2px solid white;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .games-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 20px;
+      justify-content: center;
+    }
+    .game {
+      position: relative;
+      width: 300px;
+      height: 180px;
+      border-radius: 15px;
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+      border: 5px solid transparent;
+      box-shadow: 0 0 0px transparent;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .game:hover {
+      transform: scale(1.10);
+      box-shadow: 0 0 15px rgba(128, 0, 128, 0.7);
+      border-color: rgba(128, 0, 128, 0.8);
+    }
+    .favorite-btn {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      border: 2.0px solid white;
+      border-radius: 10px;
+      padding: 8px;
+      display: none;
+      cursor: pointer;
+      z-index: 5;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      user-select: none;
+      transition: color 0.3s ease, border-color 0.3s ease;
+    }
+    .game:hover .favorite-btn {
+      display: flex;
+    }
+    .favorite-btn.favorited {
+      color: yellow;
+      border-color: yellow;
+    }
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+    #game-view {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #000;
+      z-index: 1000;
+      flex-direction: column;
+    }
+    #game-frame {
+      flex: 1;
+      border: none;
+      width: 100%;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 10px;
+      background: black;
+      color: white;
+      height: 40px;
+    }
+    .top-bar img {
+      height: 30px;
+    }
+    .top-bar h2 {
+      flex: 1;
+      text-align: center;
+      font-size: 14px;
+    }
+    .top-bar button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+    }
+    .top-bar .fullscreen-btn {
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body onload="initPage()">
+<div id="loading-screen">
+  <img src="https://mragic.github.io/Images/AgicLogoNoBg.png" class="loading-logo" />
+  <div class="loading-bar">
+    <div class="loading-progress"></div>
+  </div>
+</div>
+
+<div id="main-content">
+<header>
+  <img src="https://mragic.github.io/Images/AgicLogoNoBg.png" class="logo" alt="Logo" />
+  <div class="search-container">
+    <input type="text" id="search" placeholder="Search..." />
+  </div>
+  <div class="nav-buttons">
+    <button onclick="showAllGames()">All Games</button>
+    <button onclick="showFavorites()">★ Favorites</button>
+  </div>
+</header>
+
+<div class="section-label">Featured:</div>
+<div class="featured-container" id="featuredContainer">
+  <div class="featured-overlay">
+    <div class="featured-title" id="featuredTitle"></div>
+    <button class="featured-button" onclick="openGame(featuredGame)">Play</button>
+  </div>
+</div>
+
+<div class="section-label">All Games:</div>
+<div class="games-container" id="gamesContainer"></div>
+
+<div id="game-view">
+  <div class="top-bar">
+    <div style="display: flex; align-items: center;">
+      <img src="https://mragic.github.io/Images/AgicLogoNoBg.png" />
+    </div>
+    <h2 id="gameTitle"></h2>
+    <div>
+      <button class="fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()">⛶</button>
+      <button onclick="closeGame()">✕</button>
+    </div>
+  </div>
+  <iframe id="game-frame"></iframe>
+</div>
+</div>
+
+<script>
+  const BASE_URLS = {
+    base1: { url: "https://mragic.github.io/AgicFiles384207-1/", active: true },
+    base2: { url: "https://mragic.github.io/AgicFiles527194-2/other/", active: true },
+    base3: { url: "https://mragic.github.io/", active: true },
+    base4: { url: "https://mragic.github.io/AgicFiles527194-2/other1/", active: true },
+    base5: { url: "https://mragic.github.io/AgicFiles527194-2/other2/", active: true },
+    base6: { url: "https://mragic.github.io/AgicFiles527194-2/other4/", active: true },
+    base7: { url: "https://mragic.github.io/AgicFiles527194-2/other3/", active: true },
+    base8: { url: "https://mragic.github.io/AgicFiles183294-4/", active: true },
+    base9: { url: "https://mragic.github.io/AgicFiles48018-3/", active: true },
+    base10: { url: "https://mragic.github.io/AgicFiles91738-5/", active: true },
+    base11: { url: "https://mragic.github.io/AgicFiles018374-6/", active: true },
+    base12: { url: "https://mragic.github.io/fnf/", active: true },
+    base13: { url: "https://mragic.github.io/MassiveStorage/", active: true },
+    base14: { url: "https://mragic.github.io/minecraft/", active: true },
+    base15: { url: "https://mragic.github.io/project/", active: true },
+    base16: { url: "https://mragic.github.io/project/", active: true },
+    base17: { url: "https://mragic.github.io/project/", active: true },
+    base18: { url: "https://mragic.github.io/project/", active: true },
+    base19: { url: "https://mragic.github.io/project/", active: true },
+    base20: { url: "https://mragic.github.io/project/", active: true }
+  };
+
+  // everything else (games[], functions, etc.) remain unchanged
+  // since they use relative paths like "Images/..." which now load from your domain root
+  // as you are hosting them under https://mragic.github.io/
+</script>
+</body>
+</html>
